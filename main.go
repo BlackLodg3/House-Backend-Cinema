@@ -5,11 +5,11 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/joho/godotenv"
 	"house-backend/db"
 	"house-backend/handlers"
-)
 
+	"github.com/joho/godotenv"
+)
 
 func enableCORS(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -26,9 +26,8 @@ func enableCORS(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func main() {
-
 	if err := godotenv.Load(); err != nil {
-			log.Println("ℹNo .env file found, using system environment variables")
+		log.Println("No .env file found, using system environment variables")
 	}
 
 	PORT := os.Getenv("PORT")
@@ -38,23 +37,18 @@ func main() {
 	db.InitDB()
 	defer db.DB.Close()
 
-	// Auth Route
-	http.HandleFunc("/api/login", enableCORS(handlers.HandleLogin))
+	http.HandleFunc("/api/auth/login", enableCORS(handlers.HandleLogin))
 
+	http.HandleFunc("/api/cinema/flatmates", enableCORS(handlers.HandleListFlatmates))
+	http.HandleFunc("/api/cinema/movies/new", enableCORS(handlers.HandleNewMovie))
+	http.HandleFunc("/api/cinema/movies/toggle-status", enableCORS(handlers.HandleToggleWatchStatus))
+	http.HandleFunc("/api/cinema/movies/watch-list", enableCORS(handlers.HandleGetWatchMovies))
+	http.HandleFunc("/api/cinema/movies/spin-pool", enableCORS(handlers.HandleSpinPool))
+	http.HandleFunc("/api/cinema/movies/winner", enableCORS(handlers.HandleMovieWinner))
+	http.HandleFunc("/api/cinema/movies/length", enableCORS(handlers.HandleUpdateMovieLength))
 
-	http.HandleFunc("/api/flatmates", enableCORS(handlers.HandleListFlatmates))
-
-
-	// Application Routes
-	http.HandleFunc("/api/movies/new", enableCORS(handlers.HandleNewMovie))
-	http.HandleFunc("/api/movies/toggle-status", enableCORS(handlers.HandleToggleWatchStatus))
-	http.HandleFunc("/api/movies/watch-list", enableCORS(handlers.HandleGetWatchMovies))
-	http.HandleFunc("/api/movies/spin-pool", enableCORS(handlers.HandleSpinPool))
-	http.HandleFunc("/api/movies/winner", enableCORS(handlers.HandleMovieWinner))
-	http.HandleFunc("/api/movies/length", enableCORS(handlers.HandleUpdateMovieLength))
-
-	log.Println("🚀 Server running on http://localhost:" + PORT)
-	if err := http.ListenAndServe(":" + PORT, nil); err != nil {
+	log.Println("Server running on http://localhost:" + PORT)
+	if err := http.ListenAndServe(":"+PORT, nil); err != nil {
 		log.Fatalf("Server failed to start: %v", err)
 	}
 }
